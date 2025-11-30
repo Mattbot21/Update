@@ -70,5 +70,6 @@ class PerfilUsuarioUpdateForm(forms.ModelForm):
         fields = ('email', 'direccion')
 
 
-
+class RecargaBilleteraForm(forms.Form):
+    monto = forms.FloatField(min_value=1, label="Monto a recargar")
 

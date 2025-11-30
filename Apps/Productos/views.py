@@ -1,4 +1,3 @@
-
 # '======[Importaciones]============================'
 from django.shortcuts import render, redirect, get_object_or_404
 from django.http import HttpResponseRedirect
@@ -8,14 +7,13 @@ from django.db.models import Count, Avg # CONTADOR DE FILTROS Y AVG (promedio)
 from django.templatetags.static import static
 
 from django.contrib import messages # Importante para calificacion visual
-
 from django.contrib.auth.decorators import login_required
 
 # ----[MODELS & FORMS IMPORTS]-------------------
 from Apps.Productos import models as ProductoModel
-
 from Apps.Productos import forms as ProductoForm
 # '================================================='
+
 
 # °===========================°
 #    °Vistas -> Productos
@@ -397,3 +395,33 @@ def data_Solicitud(request):
         'mainTitle': 'Registro de solicitudes',
     }
     return render(request, 'Usuario/Solicitud/data_solicitud.html', data)
+
+
+@login_required(login_url='/productos/home/')
+def comprar_producto(request, id_producto):
+    producto = get_object_or_404(ProductoModel.Producto, id=id_producto)
+    cliente = request.user
+
+    if cliente.billetera >= producto.precio and producto.stock > 0:
+        # Descontar saldo y stock
+        cliente.billetera -= producto.precio
+        cliente.save(update_fields=['billetera'])
+
+        producto.stock -= 1
+        producto.save(update_fields=['stock'])
+
+        # Registrar compra
+        ProductoModel.RegistroCompra.objects.create(
+            cliente=cliente,
+            producto=producto,
+            precio_total=producto.precio,
+            garantia=False,
+            delivery=False
+        )
+
+        messages.success(request, f" Producto '{producto.nombre}' comprado con éxito. Nuevo saldo: ${cliente.billetera}")
+    else:
+        messages.error(request, " Compra cancelada. Verifique su saldo o stock del producto.")
+
+    return redirect('catalogoProductos')
+

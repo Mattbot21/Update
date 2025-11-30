@@ -12,6 +12,13 @@ from django.contrib.auth.views import LoginView
 from django.views.generic import CreateView, DetailView, UpdateView
 
 from django.contrib.auth.mixins import LoginRequiredMixin
+
+
+from django.views.generic.edit import FormView
+from django.contrib import messages
+from Apps.Usuarios.forms import RecargaBilleteraForm
+from django.views.generic import TemplateView
+
 # '================================================='
 
 # °===========================°
@@ -66,10 +73,31 @@ class PerfilUsuarioUpdateView(LoginRequiredMixin, UpdateView):
     # Esta función se asegura de que solo se edite el usuario logueado.
     def get_object(self, queryset=None):
         return self.request.user
+# !|-|--|-|-|-|-|-|-|> VISTA PARA RECARGAR BILLETERA <|-|--
 
+class SeleccionarMetodoRecargaView(LoginRequiredMixin, TemplateView):
+    template_name = "Billetera/seleccionar_metodo.html"
 
+class RecargarBilleteraView(LoginRequiredMixin, FormView):
+    model = UsuariosModels.Usuario
+    form_class = RecargaBilleteraForm
+    template_name = "Billetera/recargar_billetera.html"
+    success_url = reverse_lazy("confirmacionRecarga")  # ahora va a confirmación
 
+    def form_valid(self, form):
+        monto = form.cleaned_data['monto']
+        usuario = self.request.user
+        usuario.billetera += monto
+        usuario.save(update_fields=['billetera'])
+        # guardamos el monto en sesión para mostrarlo en confirmación
+        self.request.session['ultimo_monto'] = monto
+        return super().form_valid(form)
+    
+class ConfirmacionRecargaView(LoginRequiredMixin, TemplateView):
+    template_name = "Billetera/confimarcion_recarga.html"  # asegúrate que el template esté en esta ruta
 
-
-
-
+    def get_context_data(self, **kwargs):
+        ctx = super().get_context_data(**kwargs)
+        ctx["usuario"] = self.request.user
+        ctx["monto"] = self.request.session.get('ultimo_monto', 0)  # recupera el último monto recargado
+        return ctx

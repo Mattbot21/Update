@@ -1,0 +1,26 @@
+{% extends 'Base/base_index.html' %}
+{% block titulo %} Seleccionar Método {% endblock %}
+
+{% block contenido %}
+<div class="container mt-5">
+    <div class="card shadow-lg border-0">
+        <div class="card-header bg-info text-white text-center">
+            <h2 class="mb-0 display-6"> Seleccionar método de recarga</h2>
+        </div>
+        <div class="card-body text-center">
+            <p class="fs-5 fw-semibold text-dark">
+                Seleccione cómo desea recargar su billetera:
+            </p>
+
+            <div class="d-flex justify-content-center gap-4 mt-4">
+                <a class="btn btn-primary btn-lg px-4" href="{% url 'recargarBilletera' %}">
+                    💳 Recargar con Débito
+                </a>
+                <button class="btn btn-secondary btn-lg px-4" disabled>
+                    ❌ Recargar con Crédito (no disponible)
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

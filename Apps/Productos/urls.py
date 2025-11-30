@@ -43,6 +43,10 @@ urlpatterns = [
     # RUTA PARA PROCESAR EL COMENTARIO
     path('producto/calificacion/<int:id_producto>/', productoViews.agregar_calificacion, name='agregarCalificacion'),
 
+    # RUTA PARA COMPRAR PRODUCTO
+
+    path("comprar/<int:id_producto>/", productoViews.comprar_producto, name="comprarProducto"),
+
 
 ]
 

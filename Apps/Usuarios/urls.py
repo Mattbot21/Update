@@ -27,5 +27,11 @@ urlpatterns = [
     # ----------------------------
     path("perfil/", usuarioViews.PerfilUsuarioDetailView.as_view(), name="perfilUsuario"), 
     path("perfil/editar/", usuarioViews.PerfilUsuarioUpdateView.as_view(), name="editarPerfilUsuario"),
+
+    # ----------------------------
+    #   -URLs de la billetera    
+    path("recargar-billetera/", usuarioViews.RecargarBilleteraView.as_view(), name="recargarBilletera"),
+    path("seleccionar-metodo/", usuarioViews.SeleccionarMetodoRecargaView.as_view(), name="seleccionarMetodo"),
+    path("confirmacion-recarga/", usuarioViews.ConfirmacionRecargaView.as_view(), name="confirmacionRecarga"),
 ]
 
